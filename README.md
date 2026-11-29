@@ -10,7 +10,8 @@ All notebooks are bilingual (Croatian / English) and download their own data the
 
 | Gdje / Where | Kako / How |
 | --- | --- |
-| **Binder (Srce ili mybinder.org)** | Otvorite poveznicu koju objavi nastavnik. Za mybinder.org: [![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/thak123/leksikoni-sentimenta/HEAD?urlpath=lab/tree/notebooks/00_postavljanje_setup.ipynb) / Open the link your teacher posts. |
+| **Srce Binder** | <https://binder.srce.hr/v2/gh/thak123/leksikoni-sentimenta/HEAD?urlpath=lab/tree/notebooks/00_postavljanje_setup.ipynb> (prijava AAI@EduHr / AAI@EduHr login). Ako piše da već imate pokrenut poslužitelj / if it says you already have a running server: <https://binder.srce.hr/jupyter/hub/home> → *Stop My Server*. |
+| **mybinder.org** | Rezerva / fallback: [![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/thak123/leksikoni-sentimenta/HEAD?urlpath=lab/tree/notebooks/00_postavljanje_setup.ipynb) |
 | **Srce JupyterLab (AAI@EduHr)** | Otvorite bilo koju bilježnicu iz ovog repozitorija i pokrenite prvu ćeliju: ona klonira repozitorij i instalira pakete. / Open any notebook from this repository and run the first cell: it clones the repository and installs the packages. |
 | **Google Colab** | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/thak123/leksikoni-sentimenta/blob/main/notebooks/00_postavljanje_setup.ipynb) |
 | **Vlastito računalo / Your own computer** | `pip install -r binder/requirements.txt`, zatim/then `jupyter lab` |
