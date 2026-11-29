@@ -76,16 +76,20 @@ def _senticnet_hr():
         out.write_bytes(raw)
         return "preuzeto / downloaded"
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
-        names = z.namelist()
-        csvs = [n for n in names if n.lower().endswith(".csv")]
-        pys = [n for n in names if n.lower().endswith(".py")]
-        if csvs:
-            out.write_bytes(z.read(csvs[0]))
-        elif pys:
-            out.write_text(_senticnet_py_to_csv(z.read(pys[0]).decode("utf-8")),
-                           encoding="utf-8")
+        names = [n for n in z.namelist() if not n.endswith("/") and "__MACOSX" not in n]
+        by_ext = lambda *ext: [n for n in names if n.lower().endswith(ext)]
+        if by_ext(".csv"):
+            out.write_bytes(z.read(by_ext(".csv")[0]))
+        elif by_ext(".py"):
+            out.write_text(_senticnet_py_to_csv(z.read(by_ext(".py")[0]).decode("utf-8")), encoding="utf-8")
+        elif by_ext(".xlsx", ".xls"):
+            import pandas as pd
+            pd.read_excel(io.BytesIO(z.read(by_ext(".xlsx", ".xls")[0]))).to_csv(out, index=False)
+        elif by_ext(".tsv", ".txt"):
+            import pandas as pd
+            pd.read_csv(io.BytesIO(z.read(by_ext(".tsv", ".txt")[0])), sep="\t").to_csv(out, index=False)
         else:
-            raise ValueError("U arhivi nema CSV ni .py datoteke / no CSV or .py in archive: %s" % names)
+            raise ValueError("u arhivi / in archive: %s" % names)
     return "preuzeto / downloaded"
 
 
@@ -177,7 +181,7 @@ def preuzmi(samo=None, tiho=False):
             msg = fn()
             status[name] = True
         except Exception as e:  # nikad ne ruši bilježnicu / never crash the notebook
-            msg = "NIJE uspjelo / FAILED: %s" % e.__class__.__name__
+            msg = "NIJE uspjelo / FAILED: %s: %s" % (e.__class__.__name__, str(e)[:200])
             status[name] = False
         if not tiho:
             print(("OK   " if status[name] else "--   ") + name.ljust(24) + msg)
