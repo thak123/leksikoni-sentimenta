@@ -25,7 +25,7 @@ def _root():
 ROOT = _root()
 sys.path.insert(0, ROOT)
 try:
-    import vaderSentiment, ipywidgets, lime, nrclex  # noqa: F401
+    import vaderSentiment, ipywidgets, lime  # noqa: F401
 except ImportError:
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r",
                     os.path.join(ROOT, "binder", "requirements.txt")], check=True)
@@ -277,13 +277,13 @@ klepsidra("lijep")'''),
     code('''trazi = "astenopija"          # upišite / type a word
 sn[sn.index.str.contains(L.norm(trazi))].head(10)'''),
     md("## 4. Emocije na engleskom: NRC / Emotions in English: NRC\n\n"
-       "NRC Emotion Lexicon (Mohammad i Turney, 2013) dodjeljuje riječima osam emocija. Ovdje ga primjenjujemo na "
+       "NRC Emotion Lexicon (Mohammad i Turney, 2013; licenca samo za istraživanje) dodjeljuje riječima osam emocija. Ovdje ga primjenjujemo na "
        "naslove BBC vijesti iz radionice CAIS.",
-       "The NRC Emotion Lexicon (Mohammad & Turney, 2013) assigns eight emotions to words. We apply it to the BBC "
+       "The NRC Emotion Lexicon (Mohammad & Turney, 2013; licensed for research use only) assigns eight emotions to words. We apply it to the BBC "
        "headlines from the CAIS workshop."),
-    code('''import json, os, nrclex
+    code('''import json
 from collections import Counter
-nrc = json.load(open(os.path.join(os.path.dirname(nrclex.__file__), "data", "nrc_en.json")))
+nrc = json.load(open(L.data.CACHE / "nrc_en.json", encoding="utf-8"))
 naslovi = L.bbc()["Titles"].fillna("").astype(str)
 emocije = Counter(e for t in naslovi for w in L.tokens(t) for e in nrc.get(w, []))
 pd_em = __import__("pandas").Series(emocije).sort_values()

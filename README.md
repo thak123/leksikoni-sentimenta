@@ -50,7 +50,7 @@ The data is not stored in this repository; it is downloaded at runtime (`lexsent
 | Croatian WordNet (OMW 1.4) | Raffaelli, I., Bekavac, B., Agić, Ž., Tadić, M. (2008). Building Croatian WordNet. *GWC 2008*, 349–359; Oliver, A., Šojat, K., Srebačić, M. (2015). Automatic Expansion of Croatian Wordnet. *CALS 2015*. <https://omwn.org/omw1.html> (via NLTK) | CC BY 3.0 |
 | CILI, ili-map-pwn30.tab | Bond, F., Vossen, P., McCrae, J., Fellbaum, C. (2016). CILI: the Collaborative Interlingual Index. *GWC 2016*, 50–57. <https://github.com/globalwordnet/cili> | CC BY 4.0 |
 | SenticNet (hr) | <https://sentic.net/downloads/>; Cambria, E. et al. (2022). SenticNet 7. *LREC 2022*. | provjerite uvjete / check the terms |
-| NRC Emotion Lexicon | Mohammad, S., Turney, P. (2013). *Computational Intelligence* 29(3). (via the `nrclex` package) | vidi izvor / see source |
+| NRC Emotion Lexicon | Mohammad, S., Turney, P. (2013). *Computational Intelligence* 29(3). Datoteka iz / file from <https://github.com/metalcorebear/NRCLex> | samo istraživanje / research use only |
 | BBC headlines | Mello, C., Thakkar, G., Breuer, J. *Introduction to Sentiment Analysis* (CAIS). <https://github.com/caiocmello/Introduction-to-SA-Training-CAIS> | CC BY 4.0 |
 
 Bilježnice 06 i 10 preuzimaju primjere i studiju slučaja iz radionice *Introduction to Sentiment Analysis: Potentials and limitations* (Mello, Thakkar i Breuer, CAIS, CC BY 4.0).

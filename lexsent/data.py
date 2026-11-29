@@ -37,6 +37,11 @@ FIREDA_URL = ("https://raw.githubusercontent.com/cleopatra-itn/"
 ILI_COMMIT = "a895d7ecb18019dda3443f98901e59d81ce8722b"
 ILI_URL = "https://raw.githubusercontent.com/globalwordnet/cili/{commit}/ili-map-pwn30.tab"
 
+# NRC Emotion Lexicon (Mohammad & Turney, 2013), datoteka iz paketa NRCLex / file from the NRCLex repository.
+# Licenca leksikona: samo za istraživanje / lexicon licence: research use only.
+NRC_URL = ("https://raw.githubusercontent.com/metalcorebear/NRCLex/"
+           "e1ad79138bee01e682babec6ddd3240f53922ff8/nrclex/data/nrc_en.json")
+
 BBC_URL = ("https://raw.githubusercontent.com/caiocmello/"
            "Introduction-to-SA-Training-CAIS/main/session_2/BBCBreaking_news.csv")
 
@@ -131,11 +136,20 @@ def _ili():
     return "preuzeto / downloaded"
 
 
+def _nrc():
+    out = CACHE / "nrc_en.json"
+    if out.exists():
+        return "već postoji / already there"
+    out.write_bytes(_get(NRC_URL))
+    return "preuzeto / downloaded"
+
+
 RESOURCES = {
     **{"nltk:" + p: (lambda p=p: _nltk_package(p)) for p in NLTK_PACKAGES},
     "senticnet_hr": _senticnet_hr,
     "cro_fireda": _fireda,
     "cili_ili_map": _ili,
+    "nrc_emotion_en": _nrc,
     "bbc_headlines": _bbc,
 }
 
