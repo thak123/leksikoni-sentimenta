@@ -30,6 +30,11 @@ def fireda(split="test"):
     Ako postoji data/fireda_<split>_leme.tsv (vidi scripts/lematiziraj.py), dodaje se stupac lemmas.
     If data/fireda_<split>_leme.tsv exists (see scripts/lematiziraj.py), a lemmas column is added."""
     import pandas as pd
+    if split not in ("train", "eval", "test"):
+        raise ValueError("L.fireda() učitava dio skupa: 'test', 'train' ili 'eval'. Za vlastitu rečenicu "
+                         "koristite L.istakni(\"...\", \"hr\") ili L.unos(\"hr\"). / "
+                         "L.fireda() loads a dataset split: 'test', 'train' or 'eval'. For your own sentence "
+                         "use L.istakni(\"...\", \"hr\") or L.unos(\"hr\").")
     path = CACHE / ("fireda_%s.tsv" % split)
     if not path.exists():
         return None
