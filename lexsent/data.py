@@ -33,6 +33,10 @@ FIREDA_URL = ("https://raw.githubusercontent.com/cleopatra-itn/"
               "Cro-FiReDa-A-Sentiment-Annotated-Dataset-of-Film-Reviews/"
               + FIREDA_COMMIT + "/data/{split}.tsv")
 
+# CILI: Bond, Vossen, McCrae & Fellbaum (2016); CC BY 4.0. Zaključano na commit / pinned to a commit.
+ILI_COMMIT = "a895d7ecb18019dda3443f98901e59d81ce8722b"
+ILI_URL = "https://raw.githubusercontent.com/globalwordnet/cili/{commit}/ili-map-pwn30.tab"
+
 BBC_URL = ("https://raw.githubusercontent.com/caiocmello/"
            "Introduction-to-SA-Training-CAIS/main/session_2/BBCBreaking_news.csv")
 
@@ -119,10 +123,19 @@ def _fireda():
     return "preuzeto / downloaded" if got else "već postoji / already there"
 
 
+def _ili():
+    out = CACHE / "ili-map-pwn30.tab"
+    if out.exists():
+        return "već postoji / already there"
+    out.write_bytes(_get(ILI_URL.format(commit=ILI_COMMIT)))
+    return "preuzeto / downloaded"
+
+
 RESOURCES = {
     **{"nltk:" + p: (lambda p=p: _nltk_package(p)) for p in NLTK_PACKAGES},
     "senticnet_hr": _senticnet_hr,
     "cro_fireda": _fireda,
+    "cili_ili_map": _ili,
     "bbc_headlines": _bbc,
 }
 

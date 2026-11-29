@@ -32,6 +32,7 @@ Binder ne sprema vaš rad. Preuzmite sve što želite zadržati. / Binder does n
 | `08_ti_protiv_leksikona_you_vs_the_lexicon` | 26 | Ocijenite 30 rečenica i usporedite se sa strojem / rate 30 sentences, compare with the machine |
 | `09_nastavnik_razred_teacher_class` | – | Samo nastavnik: slaganje razreda / teacher only: class agreement |
 | `10_vijesti_studija_slucaja_news_case_study` | – | Izborno: postaju li vijesti negativnije? / optional: is news getting more negative? |
+| `11_hrvatski_wordnet_croatian_wordnet` | 16–17, 21–22 | Hrvatski WordNet → ILI → SentiWordNet; polaritet riječi i rečenice / Croatian WordNet → ILI → SentiWordNet; word and sentence polarity |
 
 ## Podaci i licence / Data and licences
 
@@ -46,6 +47,8 @@ The data is not stored in this repository; it is downloaded at runtime (`lexsent
 | SentiWordNet 3.0 | Baccianella, S., Esuli, A., Sebastiani, F. (2010). *LREC 2010*. (via NLTK) | vidi izvor / see source |
 | Opinion lexicon | Hu, M., Liu, B. (2004). Mining and summarizing customer reviews. *KDD 2004*. (via NLTK) | vidi izvor / see source |
 | WordNet 3.0 | Princeton University (via NLTK) | WordNet licence |
+| Croatian WordNet (OMW 1.4) | Raffaelli, I., Bekavac, B., Agić, Ž., Tadić, M. (2008). Building Croatian WordNet. *GWC 2008*, 349–359; Oliver, A., Šojat, K., Srebačić, M. (2015). Automatic Expansion of Croatian Wordnet. *CALS 2015*. <https://omwn.org/omw1.html> (via NLTK) | CC BY 3.0 |
+| CILI, ili-map-pwn30.tab | Bond, F., Vossen, P., McCrae, J., Fellbaum, C. (2016). CILI: the Collaborative Interlingual Index. *GWC 2016*, 50–57. <https://github.com/globalwordnet/cili> | CC BY 4.0 |
 | SenticNet (hr) | <https://sentic.net/downloads/>; Cambria, E. et al. (2022). SenticNet 7. *LREC 2022*. | provjerite uvjete / check the terms |
 | NRC Emotion Lexicon | Mohammad, S., Turney, P. (2013). *Computational Intelligence* 29(3). (via the `nrclex` package) | vidi izvor / see source |
 | BBC headlines | Mello, C., Thakkar, G., Breuer, J. *Introduction to Sentiment Analysis* (CAIS). <https://github.com/caiocmello/Introduction-to-SA-Training-CAIS> | CC BY 4.0 |

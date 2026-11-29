@@ -10,9 +10,11 @@ from .lexicons import (norm, vader, bing_liu, senticnet_hr, swn_senses,
 from .scoring import ocijeni, score, NEGATORI_HR, NEGATORS_EN
 from .display import istakni, highlight, unos, text_box
 from .datasets import fireda, pang_lee, bbc, tokens, FIREDA_LABELS
+from .crown import hr_sinskupovi, polaritet_rijeci, polaritet_recenice, ili_maps
 
 __all__ = ["preuzmi", "download", "DATA_DIR", "norm", "vader", "bing_liu",
            "senticnet_hr", "swn_senses", "ispitaj", "lookup", "coverage",
            "ocijeni", "score", "NEGATORI_HR", "NEGATORS_EN", "istakni",
            "highlight", "unos", "text_box", "fireda", "pang_lee", "bbc",
-           "tokens", "FIREDA_LABELS"]
+           "tokens", "FIREDA_LABELS", "hr_sinskupovi", "polaritet_rijeci",
+           "polaritet_recenice", "ili_maps"]

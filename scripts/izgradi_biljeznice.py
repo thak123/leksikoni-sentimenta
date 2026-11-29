@@ -39,7 +39,9 @@ SOURCES = '''**Izvori / Sources**
 - VADER: Hutto & Gilbert (2014), *ICWSM 2014*. <https://github.com/cjhutto/vaderSentiment> (MIT)
 - SentiWordNet 3.0: Baccianella, Esuli & Sebastiani (2010), *LREC 2010*. <http://www.lrec-conf.org/proceedings/lrec2010/pdf/769_Paper.pdf>
 - Bing Liu opinion lexicon: Hu & Liu (2004), *KDD 2004*. <https://www.cs.uic.edu/~liub/FBS/sentiment-analysis.html>
-- SenticNet (hrvatski / Croatian): <https://sentic.net/downloads/>; Cambria et al. (2022), SenticNet 7, *LREC 2022*.'''
+- SenticNet (hrvatski / Croatian): <https://sentic.net/downloads/>; Cambria et al. (2022), SenticNet 7, *LREC 2022*.
+- Croatian WordNet (OMW 1.4, CC BY 3.0): Raffaelli, Bekavac, Agić & Tadić (2008), *GWC 2008*, 349–359; Oliver, Šojat & Srebačić (2015), *CALS 2015*. <https://omwn.org/omw1.html>
+- CILI (CC BY 4.0): Bond, Vossen, McCrae & Fellbaum (2016), *GWC 2016*, 50–57. <https://github.com/globalwordnet/cili>'''
 
 
 def md(hr, en=None):
@@ -516,6 +518,84 @@ if sve is not None:
     display(idx.sort_values("neslaganje / disagreement", ascending=False).head(5))'''),
     md("Napomena: Cro-FiReDa ima i oznaku *mix*, koju studenti ne mogu odabrati; te rečenice nikad se ne podudaraju.",
        "Note: Cro-FiReDa also has a *mix* label, which students cannot choose; those sentences never match."),
+])
+
+# ------------------------------------------------------------------ 11
+notebook("11_hrvatski_wordnet_croatian_wordnet", "Hrvatski WordNet, ILI i SentiWordNet", "Croatian WordNet, ILI and SentiWordNet", [
+    md("Put od hrvatske riječi do polariteta:\n\n"
+       "1. **Croatian WordNet** u OMW 1.4 (Raffaelli i sur., 2008; Oliver i sur., 2015; CC BY 3.0): lema → sinskup, "
+       "zapisan kao pomak u Princeton WordNetu 3.0.\n"
+       "2. **ILI**, Collaborative Interlingual Index (Bond i sur., 2016; CC BY 4.0): pomak → jezično neovisan ID koncepta.\n"
+       "3. **SentiWordNet 3.0** (Baccianella i sur., 2010): ILI → PWN 3.0 sinskup → pos, neg, obj.",
+       "The route from a Croatian word to a polarity: (1) the Croatian WordNet in OMW 1.4 maps a lemma to synsets, written as "
+       "Princeton WordNet 3.0 offsets; (2) the Collaborative Interlingual Index (ILI) maps each offset to a language-independent "
+       "concept ID; (3) SentiWordNet 3.0 scores the PWN 3.0 synset. Slides 16–17, 21–22."),
+    md("## 1. Jedna lema, svi koraci / One lemma, every step", "Every row is one sense of the lemma."),
+    code('L.hr_sinskupovi("sretan")'),
+    md("## 2. Što se nalazi u datotekama / What is in the files\n\nIsti put, redak po redak iz izvornih datoteka.",
+       "The same route, line by line from the source files."),
+    code("import os\n"
+         "omw = os.path.join(L.data.CACHE, 'nltk_data', 'corpora', 'omw-1.4', 'hrv', 'wn-data-hrv.tab')\n"
+         "redovi = [r for r in open(omw, encoding='utf-8') if r.rstrip().endswith('\\tsretan')]\n"
+         "print('OMW (Croatian WordNet):'); print(''.join(redovi))\n"
+         "to_ili, from_ili = L.ili_maps()\n"
+         "pomak = redovi[0].split('\\t')[0]\n"
+         "print('CILI ili-map-pwn30.tab:', to_ili[pomak], '<->', pomak)\n"
+         "from nltk.corpus import wordnet as wn, sentiwordnet as swn\n"
+         "s = wn.synset_from_pos_and_offset(pomak[-1], int(pomak[:8]))\n"
+         "print('PWN 3.0:', s.name(), '-', s.definition())\n"
+         "print('SentiWordNet:', swn.senti_synset(s.name()))"),
+    md("**Zadatak:** upišite hrvatsku lemu po izboru. Ima li više značenja s različitim polaritetom?",
+       "**Task:** type a Croatian lemma of your choice. Does it have senses with different polarity?"),
+    code('L.hr_sinskupovi("UPIŠITE LEMU / TYPE A LEMMA")'),
+    md("## 3. Polaritet riječi: prvo značenje ili prosjek / Word polarity: first sense or mean\n\n"
+       "Polaritet značenja = pos − neg. Riječ može imati značenja vrlo različitog polariteta.",
+       "Sense polarity = pos − neg. A word can have senses of very different polarity."),
+    code("import pandas as pd\n"
+         "rijeci = ['sretan', 'tužan', 'lijep', 'ružan', 'dobar', 'loš', 'strah', 'mir']\n"
+         "sn = L.senticnet_hr()\n"
+         "def _r(v):\n"
+         "    return None if v is None else round(v, 3)\n"
+         "pd.DataFrame([{\n"
+         "    'lema / lemma': w,\n"
+         "    'značenja / senses': len(L.hr_sinskupovi(w)),\n"
+         "    'CroWN+SWN, prvo / first': _r(L.polaritet_rijeci(w, 'prvo')),\n"
+         "    'CroWN+SWN, prosjek / mean': _r(L.polaritet_rijeci(w)),\n"
+         "    'SenticNet-hr': (sn.loc[L.norm(w), 'intensity'] if sn is not None and L.norm(w) in sn.index else None),\n"
+         "} for w in rijeci])"),
+    md("Pogledajte *dobar*: koje je njegovo prvo značenje i koliki mu je polaritet?",
+       "Look at *dobar*: what is its first sense, and what is its polarity?"),
+    code('L.hr_sinskupovi("dobar")'),
+    md("## 4. Polaritet rečenice / Sentence polarity\n\n"
+       "Polaritet rečenice = zbroj polariteta riječi (prosjek značenja). Rečenice su iz testnog skupa Cro-FiReDa, s "
+       "oznakom anotatora. Riječi tražimo u obliku iz teksta, pa se pronalaze samo one koje su već u osnovnom obliku.",
+       "Sentence polarity = the sum of word polarities (mean over senses). The sentences are from the Cro-FiReDa test set, "
+       "with the annotators' label. Words are looked up as they appear in the text, so only those already in their base "
+       "form are found."),
+    code("test = L.fireda('test')\n"
+         "for i in [53, 46]:\n"
+         "    r = test.loc[i]\n"
+         "    zbroj, pogodci = L.polaritet_recenice(r.tokens)\n"
+         "    print(r.text)\n"
+         "    print('   oznaka anotatora / annotator label:', r.oznaka, '| polaritet / polarity:', zbroj)\n"
+         "    print('   riječi / words:', [(w, round(v, 3)) for w, v in pogodci if v is not None])\n"
+         "    print()"),
+    md("## 5. Koliko dobro radi? / How well does it work?\n\n"
+       "Sve pozitivne i negativne rečenice testnog skupa; usporedba s hrvatskim SenticNetom i većinskom klasom.",
+       "All positive and negative test sentences, compared with the Croatian SenticNet and the majority class."),
+    code("from sklearn.metrics import accuracy_score\n"
+         "t = test[test.oznaka.isin(['pos', 'neg'])].copy()\n"
+         "STUPAC = 'lemmas' if 'lemmas' in t.columns else 'tokens'\n"
+         "t['crown'] = t[STUPAC].apply(lambda x: L.polaritet_recenice(x)[0])\n"
+         "t['senticnet'] = t[STUPAC].apply(lambda x: L.ocijeni(x, 'hr')[0])\n"
+         "oznaka = lambda v: 'pos' if v > 0 else 'neg'\n"
+         "print('koristimo / using:', STUPAC, '|', len(t), 'rečenica / sentences')\n"
+         "print('većinska klasa / majority class:', round(accuracy_score(t.oznaka, ['pos'] * len(t)), 3))\n"
+         "print('CroWN + SentiWordNet:          ', round(accuracy_score(t.oznaka, t.crown.apply(oznaka)), 3))\n"
+         "print('SenticNet-hr:                  ', round(accuracy_score(t.oznaka, t.senticnet.apply(oznaka)), 3))\n"
+         "print('bez ijednog pogotka / no hit at all (CroWN):', round((t.crown == 0).mean(), 3))"),
+    md("Rečenice bez ijednog pogotka dobivaju 0 i postaju *neg*. Što bi lematizacija (`scripts/lematiziraj.py`) promijenila?",
+       "Sentences with no hit at all get 0 and become *neg*. What would lemmatisation (`scripts/lematiziraj.py`) change?"),
 ])
 
 # ------------------------------------------------------------------ 10
