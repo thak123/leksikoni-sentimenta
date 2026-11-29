@@ -1,0 +1,7 @@
+data/cache/
+data/senticnet_hr.csv
+data/fireda_*_leme.tsv.tmp
+ocjene_*.csv
+.ipynb_checkpoints/
+__pycache__/
+*.pyc

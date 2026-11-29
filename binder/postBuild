@@ -1,0 +1,6 @@
+#!/bin/bash
+# Preuzima podatke dok se gradi okruženje; neuspjeh ne ruši izgradnju.
+# Downloads the data while the image builds; a failure does not break the build.
+set +e
+python -c "import lexsent; lexsent.preuzmi()" || echo "postBuild: downloads will be retried when the notebook runs"
+exit 0
