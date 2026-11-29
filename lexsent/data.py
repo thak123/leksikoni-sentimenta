@@ -94,23 +94,40 @@ def _senticnet_hr():
 
 
 def _senticnet_py_to_csv(src):
-    """Pretvara senticnet.py (rječnik) u CSV / converts the senticnet.py dict to CSV."""
-    import ast
+    """Pretvara senticnet.py (rječnik) u CSV, redak po redak, bez izvršavanja koda.
+    Converts the senticnet.py dict to CSV line by line, without executing it; unreadable lines are skipped."""
     import csv
+    import re
+    line_re = re.compile(r"""^\s*senticnet\[\s*(['"])(.*)\1\s*\]\s*=\s*\[(.*)\]\s*$""")
+    tok_re = re.compile(r"""\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|[^,]*?)\s*(?:,|$)""")
     header = ["CONCEPT", "INTROSPECTION", "TEMPER", "ATTITUDE", "SENSITIVITY",
               "PRIMARY EMOTION", "SECONDAY EMOTION", "POLARITY VALUE",
               "POLARITY INTENSITY"]
     buf = io.StringIO()
     w = csv.writer(buf)
     w.writerow(header)
+    ok = skipped = 0
     for line in src.splitlines():
-        line = line.strip()
-        if not line.startswith("senticnet["):
+        if "senticnet[" not in line:
             continue
-        key, _, val = line.partition("] = ")
-        concept = ast.literal_eval(key[len("senticnet["):])
-        vals = ast.literal_eval(val)
-        w.writerow([concept] + list(vals[:8]))
+        m = line_re.match(line)
+        if not m:
+            skipped += 1
+            continue
+        vals = []
+        for t in tok_re.findall(m.group(3)):
+            if t[:1] in ("'", '"') and t[-1:] == t[:1] and len(t) >= 2:
+                t = t[1:-1].replace("\\'", "'").replace('\\"', '"')
+            vals.append(t)
+        if len(vals) < 8:
+            skipped += 1
+            continue
+        concept = m.group(2).replace("\\'", "'").replace('\\"', '"')
+        w.writerow([concept] + vals[:8])
+        ok += 1
+    if ok == 0:
+        raise ValueError("nijedan redak nije pročitan / no line could be read")
+    print("   senticnet_hr: %d redaka pročitano, %d preskočeno / %d lines read, %d skipped" % (ok, skipped, ok, skipped))
     return buf.getvalue()
 
 
