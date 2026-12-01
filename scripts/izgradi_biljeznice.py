@@ -238,12 +238,24 @@ L.swn_senses("smart", "a")'''),
        "Rečenice su WordNetovi vlastiti primjeri uz značenja riječi *smart*.",
        "The sentences are WordNet's own example sentences for the senses of *smart*."),
     code('''from nltk.wsd import lesk
-for s in wn.synsets("smart", pos=wn.ADJ):
+# smart ima 7 pridjevskih značenja; 6 su "satelitski" pridjevi (pos 's'), pa ih moramo uključiti ručno.
+# smart has 7 adjective senses; 6 are adjective satellites (pos 's'), so we pass them in explicitly.
+kandidati = [x for x in wn.synsets("smart") if x.pos() in ("a", "s")]
+pogodaka = ukupno = 0
+for s in kandidati:
     for primjer in s.examples():
-        izabrano = lesk(primjer.split(), "smart", "a")
-        ss = swn.senti_synset(izabrano.name()) if izabrano else None
-        print(f"{primjer!r}\\n   točno / correct: {s.name():12}  Lesk: {str(izabrano.name() if izabrano else None):12}"
-              f"  P/N = {ss.pos_score() if ss else '-'} / {ss.neg_score() if ss else '-'}")'''),
+        if "smart" not in primjer.lower():      # samo primjeri koji sadrže riječ / only examples containing the word
+            continue
+        izabrano = lesk(primjer.split(), "smart", synsets=kandidati)
+        t, l = swn.senti_synset(s.name()), swn.senti_synset(izabrano.name())
+        ukupno += 1; pogodaka += izabrano == s
+        print(f"{primjer!r}\\n   točno / correct: {s.name():12} P/N {t.pos_score()}/{t.neg_score()}"
+              f"   Lesk: {izabrano.name():12} P/N {l.pos_score()}/{l.neg_score()}  {'OK' if izabrano == s else 'X'}")
+print(f"\\nLesk: {pogodaka} / {ukupno} točno / correct")'''),
+    md("Kratke rečenice gotovo se ne preklapaju s glosama, pa Lesk često bira isto značenje. "
+       "Što to znači za *a smart blow* (bolan udarac), čije je točno značenje negativno?",
+       "Short sentences barely overlap with the glosses, so Lesk often picks the same sense. "
+       "What does that mean for *a smart blow* (a painful blow), whose correct sense is negative?"),
 ])
 
 # ------------------------------------------------------------------ 05
