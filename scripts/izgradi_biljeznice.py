@@ -344,58 +344,6 @@ L.istakni(r.tokens, "hr")'''),
     code('L.unos("hr", primjer="")'),
 ])
 
-# ------------------------------------------------------------------ 07
-notebook("07_izgradi_klasifikator_build_a_classifier", "Izgradite klasifikator", "Build a classifier", [
-    md("Rad u paru. Slajdovi 27–28. Podaci: pozitivne i negativne rečenice iz Cro-FiReDa (Thakkar i sur., 2023).",
-       "Work in pairs. Slides 27–28. Data: the positive and negative sentences of Cro-FiReDa (Thakkar et al., 2023)."),
-    code('''test = L.fireda("test"); test = test[test.oznaka.isin(["pos", "neg"])].copy()
-train = L.fireda("train"); train = train[train.oznaka.isin(["pos", "neg"])].copy()
-print("test:", test.oznaka.value_counts().to_dict(), " train:", train.oznaka.value_counts().to_dict())'''),
-    md("## Korak 1: normalizacija / Step 1: normalise", "Provjera / check: `norm('Sreća')` treba dati / should give `sreca`."),
-    code('L.norm("Sreća"), L.norm("Đak")'),
-    md("## Korak 2: leme / Step 2: lemmas\n\nAko je nastavnik pokrenuo `scripts/lematiziraj.py`, imamo stupac `lemmas`; "
-       "inače koristimo oblike iz teksta.",
-       "If the teacher ran `scripts/lematiziraj.py` there is a `lemmas` column; otherwise we use the word forms in the text."),
-    code('''STUPAC = "lemmas" if "lemmas" in test.columns else "tokens"
-print("koristimo / using:", STUPAC)'''),
-    md("## Korak 3: ocjena / Step 3: score", "Zbroj ocjena; prag 0. / Sum of scores; threshold 0."),
-    code('''from sklearn.metrics import accuracy_score, f1_score
-def evaluiraj(negacija=False, prosjek=False):
-    s = test[STUPAC].apply(lambda t: L.ocijeni(t, "hr", negacija=negacija, prosjek=prosjek)[0])
-    pred = s.apply(lambda x: "pos" if x > 0 else "neg")
-    return round(accuracy_score(test.oznaka, pred), 3), round(f1_score(test.oznaka, pred, average="macro"), 3)
-
-vecinska = test.oznaka.value_counts().idxmax()
-print("većinska klasa / majority class:", vecinska,
-      round(accuracy_score(test.oznaka, [vecinska] * len(test)), 3))
-print("zbroj / sum      (točnost, macro-F1):", evaluiraj())
-print("prosjek / mean   (točnost, macro-F1):", evaluiraj(prosjek=True))'''),
-    md("## Korak 4: negacija / Step 4: negation\n\nOkrenite ocjenu riječi nakon *ne*, *nije*, *nisu*.", "Flip the score of the word after *ne*, *nije*, *nisu*."),
-    code('print("zbroj + negacija / sum + negation:", evaluiraj(negacija=True))'),
-    md("## Korak 5: pogreške / Step 5: errors\n\nZa svaku pogrešku odaberite zamku sa slajda 26.",
-       "For each error choose the pitfall from slide 26."),
-    code('''test["ocjena"] = test[STUPAC].apply(lambda t: L.ocijeni(t, "hr", negacija=True)[0])
-pogreske = test[(test.ocjena > 0) != (test.oznaka == "pos")]
-pogreske[["text", "oznaka", "ocjena"]].head(10)'''),
-    md("---\n## Dio 2 (doma) / Part 2 (homework): logistička regresija i LIME",
-       "Isti testni skup, ali model uči iz označenih rečenica za treniranje."),
-    code('''from sklearn.feature_extraction.text import CountVectorizer
-from sklearn.linear_model import LogisticRegression
-from sklearn.pipeline import make_pipeline
-model = make_pipeline(CountVectorizer(min_df=2), LogisticRegression(max_iter=1000))
-model.fit(train[STUPAC], train.oznaka)
-pred = model.predict(test[STUPAC])
-print("logistička regresija / logistic regression (točnost, macro-F1):",
-      round(accuracy_score(test.oznaka, pred), 3), round(f1_score(test.oznaka, pred, average="macro"), 3))'''),
-    code('''from lime.lime_text import LimeTextExplainer
-objasni = LimeTextExplainer(class_names=list(model.classes_))
-r = test.iloc[0]
-print(r.text, "| oznaka / label:", r.oznaka)
-objasni.explain_instance(r[STUPAC], model.predict_proba, num_features=6).as_list()'''),
-    md("Usporedite: leksikon objašnjava sam sebe; model treba LIME. Koje objašnjenje ima više smisla?",
-       "Compare: the lexicon explains itself; the model needs LIME. Which explanation makes more sense?"),
-])
-
 # ------------------------------------------------------------------ 08
 notebook("08_ti_protiv_leksikona_you_vs_the_lexicon", "Ti protiv leksikona", "You vs the lexicon", [
     md("Radite **samostalno i u tišini**. 30 stvarnih rečenica: 15 iz Cro-FiReDa (hrvatski) i 15 iz skupa Pang & Lee (engleski). "
